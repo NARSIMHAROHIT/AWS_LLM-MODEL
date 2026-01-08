@@ -1,4 +1,5 @@
 import os
+import json
 import boto3
 
 bedrock = boto3.client("bedrock-runtime")
@@ -6,13 +7,12 @@ bedrock = boto3.client("bedrock-runtime")
 MODEL_ID = os.environ.get("MODEL_ID", "mistral.voxtral-mini-3b-2507")
 SYSTEM_PROMPT = os.environ.get(
     "SYSTEM_PROMPT",
-    "You are an AI assistant."
+    "You are an Enterprise AI Research Assistant."
 )
 
 def lambda_handler(event, context):
-    # Handle HTTP API payload
+    # Handle API Gateway HTTP API payload
     if "body" in event and event["body"]:
-        import json
         body = json.loads(event["body"])
         user_prompt = body.get("prompt")
     else:
@@ -21,16 +21,19 @@ def lambda_handler(event, context):
     if not user_prompt:
         user_prompt = "Explain what an AI agent is"
 
+    # Merge system prompt into user message (Bedrock-compatible)
+    combined_prompt = f"""{SYSTEM_PROMPT}
+
+User question:
+{user_prompt}
+"""
+
     response = bedrock.converse(
         modelId=MODEL_ID,
         messages=[
             {
-                "role": "system",
-                "content": [{"text": SYSTEM_PROMPT}]
-            },
-            {
                 "role": "user",
-                "content": [{"text": user_prompt}]
+                "content": [{"text": combined_prompt}]
             }
         ],
         inferenceConfig={
