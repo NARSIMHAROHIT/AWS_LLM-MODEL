@@ -1,17 +1,5 @@
 pypdf
 tqdm
-financial-agent/
-├── data/
-│   ├── trading_docs/
-│   ├── company_reports/
-│   ├── market_news/
-│
-├── rag/
-│   ├── ingest.py
-│   ├── chunker.py
-│
-├── requirements.txt
-
-data/trading_docs/      → strategy, technical, alpha PDFs
-data/company_reports/   → 10-K / 10-Q PDFs
-data/market_news/       → market articles PDFs
+faiss-cpu
+boto3
+pypdf
